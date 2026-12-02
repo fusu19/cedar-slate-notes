@@ -440,6 +440,8 @@ const dateWheel = byId("date-wheel");
 let page = "";
 let departureDate = availableDates()[0];
 let offeredDates = [];
+let scheduleFirstDate;
+let calendarTimer;
 let records = [];
 let storageProblem = false;
 let saving = false;
@@ -528,8 +530,8 @@ function openForBooking(now = new Date()) {
   return demoBookingHours || (minutes >= 8 * 60 && minutes < 18 * 60);
 }
 
-function renderSchedule() {
-  const dates = availableDates();
+function renderSchedule(dates = availableDates()) {
+  scheduleFirstDate = dates[0];
   if (!dates.includes(departureDate)) departureDate = dates[0];
   byId("date").textContent = departureDate;
 
@@ -554,6 +556,21 @@ function renderSchedule() {
   }
   byId("departures").replaceChildren(fragment);
   byId("departures-status").textContent = departureDate + "，共" + trips.length + "班";
+
+  if (dateDialog.open && offeredDates[0] !== dates[0]) {
+    renderDateOptions(dates, offeredDates[wheelIndex()]);
+  }
+}
+
+function watchCampusCalendar() {
+  clearTimeout(calendarTimer);
+  const now = new Date();
+  const dates = availableDates(now);
+  if (page === "toApplyNext" && scheduleFirstDate !== dates[0]) renderSchedule(dates);
+
+  const midnight = Date.parse(dates[0] + "T00:00:00+08:00");
+  // Wake at Beijing midnight and check periodically for changes to the device clock.
+  calendarTimer = setTimeout(watchCampusCalendar, Math.min(MINUTE_MS, midnight - now.getTime()));
 }
 
 function renderBookings() {
@@ -663,9 +680,10 @@ function selectWheelDate(index) {
   highlightWheelDate(selected);
 }
 
-function openDatePicker() {
-  offeredDates = availableDates();
-  const items = offeredDates.map((date, index) => {
+function renderDateOptions(dates, selectedDate) {
+  const restoreWheelFocus = dateOptions.contains(document.activeElement);
+  offeredDates = dates;
+  const items = dates.map((date, index) => {
     const row = document.createElement("li");
     const option = document.createElement("button");
     row.setAttribute("role", "presentation");
@@ -679,8 +697,15 @@ function openDatePicker() {
     return row;
   });
   dateOptions.replaceChildren(...items);
+  selectWheelDate(dates.indexOf(selectedDate));
+  if (restoreWheelFocus) dateWheel.focus({ preventScroll: true });
+}
+
+function openDatePicker() {
+  const dates = availableDates();
+  if (scheduleFirstDate !== dates[0]) renderSchedule(dates);
   dateDialog.showModal();
-  selectWheelDate(offeredDates.indexOf(departureDate));
+  renderDateOptions(dates, departureDate);
 }
 
 function confirmDate() {
@@ -831,12 +856,14 @@ navigation.addEventListener("click", event => {
   if (page === "index" && event.target.closest("[data-route='index']")) showNotice();
 });
 window.addEventListener("hashchange", syncRoute);
+window.addEventListener("focus", watchCampusCalendar);
 window.addEventListener("storage", event => {
   if (event.key === STORAGE_KEY || event.key === null) syncDataOnReturn();
 });
 document.addEventListener("visibilitychange", syncDataOnReturn);
 
 syncRoute();
+watchCampusCalendar();
   </script>
 </body>
 </html>
