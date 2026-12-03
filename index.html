@@ -264,9 +264,20 @@ h1[tabindex]:focus { outline: none; }
   text-align: center;
   overflow-wrap: anywhere;
 }
-.ticket-origin {
-  font-size: 14px;
-  font-weight: 600;
+.ticket-banner {
+  height: 36px;
+  background-image: repeating-linear-gradient(120deg,
+    #ffff00 0 20px,
+    #0059a9 20px 25px,
+    #44b8af 25px 46px,
+    #0059a9 46px 51px);
+  animation: ticket-banner-scroll 1.2s linear infinite;
+}
+@keyframes ticket-banner-scroll {
+  to { background-position: 59px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-banner { animation: none; }
 }
 .ticket-heading { margin-top: 15px; padding-bottom: 10px; }
 .ticket-label { font-size: 16px; font-weight: 400; }
@@ -282,14 +293,24 @@ h1[tabindex]:focus { outline: none; }
 .ticket-passenger { padding: 10px 0; font-size: 15px; }
 .ticket-passenger-name { font-size: 28px; }
 .ticket-heading, .ticket-departure, .ticket-current-time, .ticket-passenger { border-bottom: 1px solid #d3d3d0; }
-.ticket-passenger-icon {
-  display: inline-block;
+.ticket-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 197px;
+  height: 197px;
+  margin: 0 auto 10px;
+  border: 1px solid #b4cce3;
+}
+.ticket-photo-mark {
+  box-sizing: border-box;
   width: 16px;
   height: 16px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 33%, currentColor 2px, transparent 2.5px),
-    radial-gradient(ellipse at 50% 100%, currentColor 4px, transparent 4.5px);
+  border: 1px solid #b4cce3;
+  color: #b4cce3;
+  font-size: 12px;
+  line-height: 14px;
+  text-align: center;
 }
 
 .ms-content {
@@ -373,13 +394,11 @@ h1[tabindex]:focus { outline: none; }
 
     <section id="viewTicket" class="ticket-screen" data-screen hidden aria-labelledby="ticket-title">
       <article class="ticket-card">
+        <div class="ticket-banner" aria-hidden="true"></div>
         <header class="ticket-heading">
           <h1 class="ticket-label" id="ticket-title" tabindex="-1">车次-票号</h1>
           <div class="ticket-code"><span id="ticket-trip"></span><span>-</span><span id="ticket-number"></span></div>
-          <p class="ticket-type">
-            <span id="ticket-type"></span>
-            <span class="ticket-origin">样票</span>
-          </p>
+          <p class="ticket-type"><span id="ticket-type"></span></p>
         </header>
         <div class="ticket-departure">
           <p>发车时间</p>
@@ -391,7 +410,7 @@ h1[tabindex]:focus { outline: none; }
           <time id="ticket-clock"></time>
         </div>
         <div class="ticket-passenger">
-          <p aria-hidden="true"><span class="ticket-passenger-icon"></span></p>
+          <div class="ticket-photo" aria-hidden="true"><span class="ticket-photo-mark">?</span></div>
           <p class="ticket-passenger-name">姓名：<span data-passenger="passengerName"></span></p>
           <p>学号：<span data-passenger="studentNumber"></span></p>
           <p>性别：<span data-passenger="gender"></span></p>
