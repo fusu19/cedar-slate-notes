@@ -333,17 +333,14 @@ h1[tabindex]:focus { outline: none; }
           <label class="editor-field">发车日期
             <input name="date" type="date" max="9999-12-31" required>
           </label>
-          <label class="editor-field">发车时间（北京时间）
-            <input name="time" type="time" step="1" required>
-          </label>
           <label class="editor-field">出发校区
             <select name="campus">
               <option value="main">本部校区</option>
               <option value="meishan">梅山校区</option>
             </select>
           </label>
-          <label class="editor-field">车次
-            <input name="number" type="text" maxlength="24" required>
+          <label class="editor-field editor-wide">发车时间和车次
+            <select name="trip" required><option value="">请选择班次</option></select>
           </label>
           <label class="editor-field editor-wide">路线和上车地点
             <input name="route" type="text" maxlength="120" required>
@@ -524,6 +521,7 @@ const CAMPUS_ROUTES = {
 const BOOKING_HOURS = "预约时间为每天的08:00-18:00。";
 const TICKET_HOURS = "预约号仅可在发车前后10分内打开。";
 const STORAGE_MESSAGE = "无法访问本地预约记录。请检查当前浏览器的存储设置。";
+const SAVED_EDITOR_TRIP = "saved-trip";
 
 const byId = id => document.getElementById(id);
 const screens = new Map([...document.querySelectorAll("[data-screen]")].map(screen => [screen.id, screen]));
@@ -538,6 +536,7 @@ const dateWheel = byId("date-wheel");
 const campusButtons = document.querySelectorAll(".campus-selector [data-campus]");
 const editorForm = byId("reservation-editor");
 const editorRecord = byId("editor-record");
+const editorTrip = editorForm.elements.namedItem("trip");
 const editorDelete = byId("editor-delete");
 const editorStatus = byId("editor-status");
 
@@ -670,6 +669,11 @@ function reservationDetails(record) {
   };
 }
 
+function savedReservationTrip(record, date, campus) {
+  if (!record || record.date !== date || reservationCampus(record) !== campus) return;
+  return { number: record.number, time: reservationDetails(record).time };
+}
+
 function openForBooking(now = new Date()) {
   const minutes = campusClock(now).minutes;
   return demoBookingHours || (minutes >= 8 * 60 && minutes < 18 * 60);
@@ -762,6 +766,28 @@ function renderBookings() {
   list.replaceChildren(fragment);
 }
 
+function renderEditorTrips(record, selectedValue) {
+  const dateField = editorForm.elements.namedItem("date");
+  const campus = editorForm.elements.namedItem("campus").value;
+  const trips = dateField.validity.valid ? servicesFor(dateField.value, campus) : [];
+  const saved = savedReservationTrip(record, dateField.value, campus);
+  const offerSavedTrip = saved && !trips.some(trip => trip.number === saved.number && trip.time === saved.time);
+  const options = trips.map(trip => new Option(trip.time + " · " + trip.number, trip.number));
+  if (offerSavedTrip) {
+    options.unshift(new Option(saved.time + " · " + saved.number + "（原记录）", SAVED_EDITOR_TRIP));
+  }
+
+  editorTrip.replaceChildren(new Option("请选择班次", ""), ...options);
+  const preferred = offerSavedTrip ? SAVED_EDITOR_TRIP : saved?.number ?? "";
+  editorTrip.value = selectedValue ?? preferred;
+  if (editorTrip.selectedIndex === -1) editorTrip.value = "";
+}
+
+function syncEditorTrips() {
+  const record = records.find(item => item.ticket === editorRecord.value);
+  renderEditorTrips(record, editorTrip.value);
+}
+
 function renderReservationEditor(selectedTicket) {
   const ordered = storageProblem ? [] : orderedReservations();
   const options = ordered.map(record => {
@@ -777,9 +803,8 @@ function renderReservationEditor(selectedTicket) {
   const campus = record ? reservationCampus(record) : departureCampus;
   const details = record ? reservationDetails(record) : undefined;
   fields.namedItem("date").value = record?.date ?? campusClock().date;
-  fields.namedItem("time").value = details?.time ?? "";
   fields.namedItem("campus").value = campus;
-  fields.namedItem("number").value = record?.number ?? "";
+  renderEditorTrips(record);
   fields.namedItem("route").value = details?.route ?? CAMPUS_ROUTES[campus].description;
   fields.namedItem("reservationNumber").value = details?.reservationNumber ?? "";
   fields.namedItem("ticketType").value = details?.ticketType ?? "普通票";
@@ -938,15 +963,21 @@ function saveEditedReservation(event) {
     const existing = list.find(record => record.ticket === selectedTicket);
     if (selectedTicket && !existing) throw new ReservationError("该预约已移除，请重新选择。");
 
+    const scheduledTrip = serviceFor(fields.date, fields.trip, fields.campus);
+    const trip = fields.trip === SAVED_EDITOR_TRIP
+      ? savedReservationTrip(existing, fields.date, fields.campus)
+      : scheduledTrip;
+    if (!trip) throw new ReservationError("请选择当前日期和校区的班次。");
+
     savedTicket = existing?.ticket ?? createTicket(list);
     const record = {
       date: fields.date,
-      number: fields.number.trim(),
+      number: trip.number,
       campus: fields.campus,
       ticket: savedTicket,
       createdAt: existing?.createdAt ?? Date.now(),
       details: {
-        time: fields.time.length === 5 ? fields.time + ":00" : fields.time,
+        time: trip.time,
         route: fields.route.trim(),
         reservationNumber: fields.reservationNumber.trim() || formatReservationNumber(savedTicket),
         ticketType: fields.ticketType.trim(),
@@ -954,10 +985,9 @@ function saveEditedReservation(event) {
     };
     if (!isValidRecord(record)) throw new ReservationError("请检查发车日期、时间和必填内容。");
 
-    const trip = serviceFor(record.date, record.number, record.campus);
-    if (trip?.time === record.details.time) {
+    if (scheduledTrip) {
       const otherRecords = list.filter(item => item.ticket !== savedTicket);
-      if (bookingFor(otherRecords, record.date, trip, record.campus)) throw new ReservationError("已有该班次的预约。");
+      if (bookingFor(otherRecords, record.date, scheduledTrip, record.campus)) throw new ReservationError("已有该班次的预约。");
     }
     return existing ? list.map(item => item.ticket === savedTicket ? record : item) : [...list, record];
   }, () => {
@@ -1089,11 +1119,13 @@ editorRecord.addEventListener("change", () => {
   renderReservationEditor(editorRecord.value);
 });
 editorDelete.addEventListener("click", deleteEditedReservation);
+editorForm.elements.namedItem("date").addEventListener("input", syncEditorTrips);
 editorForm.elements.namedItem("campus").addEventListener("change", event => {
   const route = editorForm.elements.namedItem("route");
   if (route.value.trim() === "" || Object.values(CAMPUS_ROUTES).some(campus => route.value === campus.description)) {
     route.value = CAMPUS_ROUTES[event.currentTarget.value].description;
   }
+  syncEditorTrips();
 });
 
 byId("open-schedule").addEventListener("click", () => goTo("toApplyNext"));
