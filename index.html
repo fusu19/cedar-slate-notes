@@ -91,7 +91,6 @@ h1[tabindex]:focus { outline: none; }
 }
 .btn.cancel { border: 1px solid #8a8a8a; background: transparent; color: #000; }
 .btn.view { background: #0059a9; color: #e8e8ec; }
-.apply-list:has(.apply-item) { margin-bottom: 70px; }
 .storage-error { padding: 10px 15px; text-align: center; color: #8c3636; font-size: 16px; }
 
 .reservation-editor {
@@ -133,6 +132,8 @@ h1[tabindex]:focus { outline: none; }
   font: inherit;
   font-size: 16px;
 }
+.editor-passenger { min-width: 0; margin-top: 16px; border: 0; }
+.editor-passenger legend { margin-bottom: 8px; color: #333; font-size: 14px; font-weight: 600; }
 .editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
 .editor-actions .btn { margin: 0; padding: 7px 14px; }
 .editor-actions a { color: #0059a9; font-size: 14px; }
@@ -263,7 +264,7 @@ h1[tabindex]:focus { outline: none; }
   text-align: center;
   overflow-wrap: anywhere;
 }
-.ticket-demo {
+.ticket-origin {
   border: 1px solid #e3f1ff;
   border-radius: 8px;
   background: #e3f1ff;
@@ -376,7 +377,7 @@ h1[tabindex]:focus { outline: none; }
 
     <section id="viewTicket" class="ticket-screen" data-screen hidden aria-labelledby="ticket-title">
       <article class="ticket-card">
-        <p class="ticket-demo">演示票 · 不可乘车</p>
+        <p class="ticket-origin">本地预约 · 不可乘车</p>
         <header class="ticket-heading">
           <h1 class="ticket-label" id="ticket-title" tabindex="-1">车次-票号</h1>
           <div class="ticket-code"><span id="ticket-trip"></span><span>-</span><span id="ticket-number"></span></div>
@@ -393,11 +394,11 @@ h1[tabindex]:focus { outline: none; }
         </div>
         <div class="ticket-passenger">
           <p aria-hidden="true"><span class="ticket-passenger-icon"></span></p>
-          <p class="ticket-passenger-name">姓名：示例乘客</p>
-          <p>学号：DEMO-001</p>
-          <p>性别：—</p>
-          <p>学院：示例学院</p>
-          <p>班级：示例班级</p>
+          <p class="ticket-passenger-name">姓名：<span data-passenger="passengerName"></span></p>
+          <p>学号：<span data-passenger="studentNumber"></span></p>
+          <p>性别：<span data-passenger="gender"></span></p>
+          <p>学院：<span data-passenger="college"></span></p>
+          <p>班级：<span data-passenger="classGroup"></span></p>
         </div>
       </article>
     </section>
@@ -406,7 +407,7 @@ h1[tabindex]:focus { outline: none; }
       <h1 class="title" id="faq-title" tabindex="-1">编辑我的预约</h1>
       <form class="reservation-editor" id="reservation-editor" aria-labelledby="faq-title">
         <p class="editor-clock"><span>当前北京时间</span><time id="editor-clock"></time></p>
-        <p class="editor-note">演示预约保存在当前浏览器。</p>
+        <p class="editor-note">本地预约保存在当前浏览器。</p>
         <label class="editor-ticket-window">
           <input id="editor-ticket-window" type="checkbox" checked>
           <span>限发车前后 10 分钟查看预约号</span>
@@ -437,6 +438,26 @@ h1[tabindex]:focus { outline: none; }
             <input name="ticketType" type="text" maxlength="24" required>
           </label>
         </div>
+        <fieldset class="editor-passenger">
+          <legend>票面乘客信息</legend>
+          <div class="editor-fields">
+            <label class="editor-field">姓名
+              <input name="passengerName" type="text" maxlength="40" autocomplete="off">
+            </label>
+            <label class="editor-field">学号
+              <input name="studentNumber" type="text" maxlength="32" autocomplete="off">
+            </label>
+            <label class="editor-field">性别
+              <input name="gender" type="text" maxlength="16" autocomplete="off">
+            </label>
+            <label class="editor-field">学院
+              <input name="college" type="text" maxlength="60" autocomplete="off">
+            </label>
+            <label class="editor-field editor-wide">班级
+              <input name="classGroup" type="text" maxlength="60" autocomplete="off">
+            </label>
+          </div>
+        </fieldset>
         <div class="editor-actions">
           <button class="btn view" id="editor-save" type="submit">保存预约</button>
           <button class="btn cancel" id="editor-delete" type="button" hidden>删除预约</button>
@@ -610,6 +631,13 @@ const BOOKING_HOURS = "预约时间为每天的08:00-18:00。";
 const TICKET_HOURS = "预约号仅可在发车前后10分内打开。";
 const STORAGE_MESSAGE = "无法访问本地预约记录。请检查当前浏览器的存储设置。";
 const SAVED_EDITOR_TRIP = "saved-trip";
+const PASSENGER_FIELD_LIMITS = {
+  passengerName: 40,
+  studentNumber: 32,
+  gender: 16,
+  college: 60,
+  classGroup: 60,
+};
 
 const byId = id => document.getElementById(id);
 const screens = new Map([...document.querySelectorAll("[data-screen]")].map(screen => [screen.id, screen]));
@@ -631,6 +659,7 @@ const editorDelete = byId("editor-delete");
 const editorPreview = byId("editor-preview");
 const editorStatus = byId("editor-status");
 const ticketClock = byId("ticket-clock");
+const ticketPassengerFields = byId("viewTicket").querySelectorAll("[data-passenger]");
 
 let page = "";
 let ticketOpenedFromEditor = false;
@@ -689,6 +718,15 @@ function isReservationText(value, maxLength) {
   return typeof value === "string" && value.length <= maxLength && value.trim() !== "";
 }
 
+function isValidPassenger(passenger) {
+  if (passenger === undefined) return true;
+  return passenger !== null && typeof passenger === "object" &&
+    Object.entries(PASSENGER_FIELD_LIMITS).every(([field, limit]) => {
+      const value = passenger[field];
+      return typeof value === "string" && value.length <= limit;
+    });
+}
+
 function isValidRecord(record) {
   if (!record || typeof record !== "object") return false;
   const campus = reservationCampus(record);
@@ -709,7 +747,8 @@ function isValidRecord(record) {
     /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(details.time) &&
     isReservationText(details.route, 120) &&
     isReservationText(details.reservationNumber, 24) &&
-    isReservationText(details.ticketType, 24);
+    isReservationText(details.ticketType, 24) &&
+    isValidPassenger(details.passenger);
 }
 
 function readRecords() {
@@ -858,21 +897,16 @@ function renderBookings() {
     return;
   }
 
-  const now = Date.now();
   const fragment = document.createDocumentFragment();
   for (const record of orderedReservations()) {
     const details = reservationDetails(record);
-    const dispatch = departureAt(record.date, details);
     const card = byId("booking-card").content.firstElementChild.cloneNode(true);
     card.querySelector(".start-time").textContent = record.date + " " + details.time;
-    const route = card.querySelector(".booking-route");
-    route.textContent = details.route;
+    card.querySelector(".booking-route").textContent = details.route;
     card.querySelector(".booking-trip").textContent = "车次：" + record.number;
     card.querySelector(".booking-number").textContent = "预约号：" + details.reservationNumber + "(" + details.ticketType + ")";
     const cancel = card.querySelector(".cancel");
     const view = card.querySelector(".view");
-    cancel.hidden = now >= dispatch;
-    if (now > dispatch + 10 * MINUTE_MS) route.append(" · 已结束");
     cancel.addEventListener("click", () => beginCancellation(record.ticket));
     view.addEventListener("click", () => showTicket(record.ticket));
     fragment.append(card);
@@ -922,6 +956,9 @@ function renderReservationEditor(selectedTicket) {
   fields.namedItem("route").value = details?.route ?? CAMPUS_ROUTES[campus].description;
   fields.namedItem("reservationNumber").value = details?.reservationNumber ?? "";
   fields.namedItem("ticketType").value = details?.ticketType ?? "普通票";
+  for (const field of Object.keys(PASSENGER_FIELD_LIMITS)) {
+    fields.namedItem(field).value = details?.passenger?.[field] ?? "";
+  }
   byId("editor-save").disabled = storageProblem;
   editorDelete.hidden = !record;
   editorPreview.hidden = !record;
@@ -1087,6 +1124,9 @@ async function saveRecords(change, showResult) {
 function saveEditedReservation(event) {
   event.preventDefault();
   const fields = Object.fromEntries(new FormData(editorForm));
+  const passenger = Object.fromEntries(
+    Object.keys(PASSENGER_FIELD_LIMITS).map(field => [field, fields[field].trim()]),
+  );
   const selectedTicket = editorRecord.value;
   let savedTicket;
   return saveRecords(list => {
@@ -1111,6 +1151,7 @@ function saveEditedReservation(event) {
         route: fields.route.trim(),
         reservationNumber: fields.reservationNumber.trim() || formatReservationNumber(savedTicket),
         ticketType: fields.ticketType.trim(),
+        passenger,
       },
     };
     if (!isValidRecord(record)) throw new ReservationError("请检查发车日期、时间和必填内容。");
@@ -1130,7 +1171,7 @@ function saveEditedReservation(event) {
 function deleteEditedReservation() {
   const ticket = editorRecord.value;
   if (!ticket) return;
-  showMessage("删除预约?", "这条演示预约会从「我的预约」移除。", [
+  showMessage("删除预约?", "这条预约会从「我的预约」移除。", [
     { text: "取消" },
     { text: "删除", run: () => saveRecords(list => {
       if (!list.some(record => record.ticket === ticket)) throw new ReservationError("该预约已移除，请重新选择。");
@@ -1225,6 +1266,9 @@ function renderTicket(record, details) {
   departure.textContent = record.date + " " + details.time;
   const standardRoute = CAMPUS_ROUTES[reservationCampus(record)].description;
   byId("ticket-route").textContent = details.route === standardRoute ? standardRoute.split("（")[0] : details.route;
+  for (const field of ticketPassengerFields) {
+    field.textContent = details.passenger?.[field.dataset.passenger] ?? "";
+  }
   watchClock(ticketClock);
 }
 
