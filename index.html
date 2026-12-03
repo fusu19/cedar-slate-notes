@@ -116,6 +116,8 @@ h1[tabindex]:focus { outline: none; }
 }
 .editor-clock time { font-weight: 600; font-variant-numeric: tabular-nums; }
 .editor-note { margin-bottom: 12px; color: #666; font-size: 14px; }
+.editor-ticket-window { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #333; font-size: 14px; }
+.editor-ticket-window input { flex: none; width: 18px; height: 18px; accent-color: #0059a9; }
 .editor-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .editor-field { display: grid; gap: 4px; min-width: 0; color: #333; font-size: 14px; }
 .editor-wide { grid-column: 1 / -1; }
@@ -405,6 +407,10 @@ h1[tabindex]:focus { outline: none; }
       <form class="reservation-editor" id="reservation-editor" aria-labelledby="faq-title">
         <p class="editor-clock"><span>当前北京时间</span><time id="editor-clock"></time></p>
         <p class="editor-note">演示预约保存在当前浏览器。</p>
+        <label class="editor-ticket-window">
+          <input id="editor-ticket-window" type="checkbox" checked>
+          <span>限发车前后 10 分钟查看预约号</span>
+        </label>
         <div class="editor-fields">
           <label class="editor-field editor-wide">预约记录
             <select id="editor-record"><option value="">新增预约</option></select>
@@ -538,6 +544,7 @@ h1[tabindex]:focus { outline: none; }
 "use strict";
 
 const STORAGE_KEY = "nbu-shuttle-local.v1";
+const TICKET_WINDOW_KEY = "nbu-shuttle-local.ticket-window.v1";
 const TIME_ZONE = "Asia/Shanghai";
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -617,6 +624,7 @@ const dateWheel = byId("date-wheel");
 const campusButtons = document.querySelectorAll(".campus-selector [data-campus]");
 const editorForm = byId("reservation-editor");
 const editorClock = byId("editor-clock");
+const editorTicketWindow = byId("editor-ticket-window");
 const editorRecord = byId("editor-record");
 const editorTrip = editorForm.elements.namedItem("trip");
 const editorDelete = byId("editor-delete");
@@ -710,6 +718,14 @@ function readRecords() {
   const parsed = JSON.parse(stored);
   if (!Array.isArray(parsed) || !parsed.every(isValidRecord)) throw new Error("Invalid local reservation data");
   return parsed;
+}
+
+function ticketWindowEnabled() {
+  try {
+    return localStorage.getItem(TICKET_WINDOW_KEY) !== "off";
+  } catch {
+    return true;
+  }
 }
 
 function refreshRecords() {
@@ -980,6 +996,7 @@ function syncRoute() {
     if (!returningToEditor || !records.some(record => record.ticket === editorRecord.value)) {
       renderReservationEditor();
     }
+    editorTicketWindow.checked = ticketWindowEnabled();
     watchClock(editorClock);
     if (wasOpen) byId("faq-title").focus({ preventScroll: true });
   }
@@ -1184,9 +1201,8 @@ function checkTicketAccess(ticket, preview) {
   const record = records.find(item => item.ticket === ticket);
   if (!record) return { message: "该预约已取消。" };
   const details = reservationDetails(record);
-  if (!preview && Math.abs(Date.now() - departureAt(record.date, details)) > 10 * MINUTE_MS) {
-    return { message: TICKET_HOURS };
-  }
+  const outsideWindow = Math.abs(Date.now() - departureAt(record.date, details)) > 10 * MINUTE_MS;
+  if (!preview && outsideWindow && ticketWindowEnabled()) return { message: TICKET_HOURS };
   return { record, details };
 }
 
@@ -1217,11 +1233,22 @@ function syncDataOnReturn() {
   refreshRecords();
   if (page === "toApplyNext") renderSchedule();
   if (page === "toApplication") renderBookings();
-  if (page === "getCommonProblem") watchClock(editorClock);
+  if (page === "getCommonProblem") {
+    editorTicketWindow.checked = ticketWindowEnabled();
+    watchClock(editorClock);
+  }
   if (page === "viewTicket") watchClock(ticketClock);
 }
 
 editorForm.addEventListener("submit", saveEditedReservation);
+editorTicketWindow.addEventListener("change", () => {
+  try {
+    localStorage.setItem(TICKET_WINDOW_KEY, editorTicketWindow.checked ? "on" : "off");
+  } catch {
+    editorTicketWindow.checked = ticketWindowEnabled();
+    editorStatus.textContent = "无法保存限时设置。请检查当前浏览器的存储设置。";
+  }
+});
 editorForm.addEventListener("input", () => {
   if (!storageProblem) editorStatus.textContent = "";
 });
@@ -1272,6 +1299,7 @@ window.addEventListener("hashchange", syncRoute);
 window.addEventListener("focus", watchCampusCalendar);
 window.addEventListener("storage", event => {
   if (event.key === STORAGE_KEY || event.key === null) syncDataOnReturn();
+  if (event.key === TICKET_WINDOW_KEY) editorTicketWindow.checked = ticketWindowEnabled();
 });
 document.addEventListener("visibilitychange", syncDataOnReturn);
 
