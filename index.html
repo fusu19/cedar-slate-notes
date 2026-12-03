@@ -265,11 +265,7 @@ h1[tabindex]:focus { outline: none; }
   overflow-wrap: anywhere;
 }
 .ticket-origin {
-  border: 1px solid #e3f1ff;
-  border-radius: 8px;
-  background: #e3f1ff;
-  color: #004988;
-  line-height: 34px;
+  font-size: 14px;
   font-weight: 600;
 }
 .ticket-heading { margin-top: 15px; padding-bottom: 10px; }
@@ -377,11 +373,13 @@ h1[tabindex]:focus { outline: none; }
 
     <section id="viewTicket" class="ticket-screen" data-screen hidden aria-labelledby="ticket-title">
       <article class="ticket-card">
-        <p class="ticket-origin">本地预约 · 不可乘车</p>
         <header class="ticket-heading">
           <h1 class="ticket-label" id="ticket-title" tabindex="-1">车次-票号</h1>
           <div class="ticket-code"><span id="ticket-trip"></span><span>-</span><span id="ticket-number"></span></div>
-          <p class="ticket-type" id="ticket-type"></p>
+          <p class="ticket-type">
+            <span id="ticket-type"></span>
+            <span class="ticket-origin"> · 本地预约 · 不可乘车</span>
+          </p>
         </header>
         <div class="ticket-departure">
           <p>发车时间</p>
