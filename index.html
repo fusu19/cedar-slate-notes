@@ -91,7 +91,7 @@ h1[tabindex]:focus { outline: none; }
   font-weight: 500;
   line-height: 1.6;
 }
-.btn.cancel { border: 1px solid #8a8a8a; background: #fff; color: #333; }
+.btn.cancel { border: 1px solid #8a8a8a; background: transparent; color: #000; }
 .btn.view { background: #0059a9; color: #e8e8ec; }
 .apply-list:has(.apply-item) { margin-bottom: 70px; }
 .storage-error { padding: 10px 15px; text-align: center; color: #8c3636; font-size: 16px; }
@@ -378,7 +378,11 @@ h1[tabindex]:focus { outline: none; }
       <div class="bus-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABwCAYAAAD7cpUtAAAACXBIWXMAABYlAAAWJQFJUiTwAAADyklEQVR4nO2dzXUaMRSFr3K8xx0YV4BTQcYdsJnVLEwqMKkgpIKQCowXs5oNHRhXEKgg0IFdgbJA+GAHGPTmJ77mfuewGJiH5PdZYmakIznvPcpwWdEF0A+vL6UBIoZHAFMAU5+ny7KT3SFhQdQIwE09dRMl3AMYHRK3V5jLigGAMYBOEzUTe3kGMPR5Otn14U5hQdZdo9USZXzdJe3T2zck691wF1y84lULc1mRAHhor07iCK59ns42B29b2KTVqohjmGwfvAgLze+i5cqIci62u8btFjZsvy7iSF7cOO/95n7rT8OFXjf8/f+bpn/7L32eLs/CQdJwYdj+4fyIuKxouogEwGTTJXabLk1UpgvsuA8T7xsJI0PCyJAwMiSMDAkjQ8LIOCs/pR5cVozaKusj05owAN9bLOvDoi6RDAkjQ8LIkDAyJIwMCSNDwsioch+2wHpOuIinD6BnCbQKu/d5OjDGCmBknbBr6RJXklWdMA37MTbOIkzdYH3MYgMswp4MMaImdJVIhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkWERdlV7LU6X89gAi7AkbP0hKuCy4hzAIDbOIqwDYBr2GhMGwj/8DIbtKq0Lq/QAPLSw34h4gy46yJAwMiSMDAkjQ8LIkDAyJIyMqsKeAfzAekNN5/PUAfgM4Ff47FTZlZfL8F6lvFRdQjbxefpqOT6fp3MAQ5cVY6zXVjQtlUrMAkDf5+ly+81wPAp5mcGYF2sL2ylrm1DBBKfV0lZY52W574SQswTrHEZjFTY8JGtDOOeUNvQeNJ0Xi7BFzJ7MYW3blaEcNlaReZnB0MraWvN3bohhY9ZGTFuX9acgbGmIiV4/uS1hpzBK3TXEtDLi3DfEJIYYNhJDTHQuLcJ6MaPNYQeE6JFVQi7C33oUIYcXsYVYu8RxmJNwkHDO2FgGIzF5mVgKsArrAZgdmozjsuIKxnkLxHSwzsve3+yt+RzRrQuo9miqB2DusmICYLq5BwlNfQDgpsJ3M9MD8NtlxT3WrWju8/SprrxU3Ra4A+AWwK0m5PzDTXihztxoeIUMCSNDwsiQMDIkjAwJI2NzWT/B/kf9Y1Qb5v+G03haD6wfcv+sEL/A/oHNJRCEhSHt5a6zXFZU3UJxHjOwx0wN91tPZblSl0iGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZfwGqLvHSPWuNqQAAAABJRU5ErkJggg==" alt=""></div>
       <div class="apply-info">
         <div class="start-time"></div>
-        <div class="ticket-info"></div>
+        <div class="ticket-info">
+          <div class="booking-route"></div>
+          <div class="booking-trip"></div>
+          <div class="booking-number"></div>
+        </div>
         <div class="btn-box">
           <button class="btn cancel" type="button">取消预约</button>
           <button class="btn view" type="button">查看预约号</button>
@@ -566,6 +570,12 @@ function createTicket(list) {
   return ticket;
 }
 
+function formatReservationNumber(ticket) {
+  // Keep the number stable for reservations already saved in the browser.
+  const number = Number.parseInt(ticket.slice(1), 16) % 999 + 1;
+  return String(number).padStart(3, "0");
+}
+
 function openForBooking(now = new Date()) {
   const minutes = campusClock(now).minutes;
   return demoBookingHours || (minutes >= 8 * 60 && minutes < 18 * 60);
@@ -640,12 +650,15 @@ function renderBookings() {
     const trip = serviceFor(record.date, record.number, campus);
     const dispatch = departureAt(record.date, trip);
     const card = byId("booking-card").content.firstElementChild.cloneNode(true);
-    card.querySelector(".start-time").textContent = record.date + " " + trip.time + " " + trip.number;
-    card.querySelector(".ticket-info").textContent = CAMPUS_ROUTES[campus].description;
+    card.querySelector(".start-time").textContent = record.date + " " + trip.time;
+    const route = card.querySelector(".booking-route");
+    route.textContent = CAMPUS_ROUTES[campus].description;
+    card.querySelector(".booking-trip").textContent = "车次：" + trip.number;
+    card.querySelector(".booking-number").textContent = "预约号：" + formatReservationNumber(record.ticket) + "(普通票)";
     const cancel = card.querySelector(".cancel");
     const view = card.querySelector(".view");
     cancel.hidden = now >= dispatch;
-    if (now > dispatch + 10 * MINUTE_MS) card.querySelector(".ticket-info").append(" · 已结束");
+    if (now > dispatch + 10 * MINUTE_MS) route.append(" · 已结束");
     cancel.addEventListener("click", () => beginCancellation(record, trip));
     view.addEventListener("click", () => showTicket(record, trip));
     fragment.append(card);
@@ -864,7 +877,7 @@ function showTicket(record, trip, preview = false) {
   const body = document.createDocumentFragment();
   const code = document.createElement("strong");
   code.className = "ticket-number";
-  code.textContent = record.ticket;
+  code.textContent = formatReservationNumber(record.ticket);
   const details = document.createElement("div");
   details.className = "ticket-details";
   details.textContent = record.date + " " + trip.time + " · " + trip.number;
