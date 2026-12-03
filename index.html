@@ -126,7 +126,9 @@ h1[tabindex]:focus { outline: none; }
   border: 1px solid #bbbaba;
   padding: 8px 20px;
   border-radius: 20px;
+  font: inherit;
   font-size: 14px;
+  color: inherit;
   width: 40%;
   text-align: center;
 }
@@ -275,10 +277,10 @@ h1[tabindex]:focus { outline: none; }
             <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/PjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+PHN2ZyB0PSIxNzQzNDc1OTY1OTg3IiBjbGFzcz0iaWNvbiIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHAtaWQ9IjYyNTkiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiPjxwYXRoIGQ9Ik03MjUuMzMzMzMzIDE3MC42NjY2NjdoNzQuNzA5MzM0Qzg2NC44NTMzMzMgMTcwLjY2NjY2NyA5MTcuMzMzMzMzIDIyMy4xODkzMzMgOTE3LjMzMzMzMyAyODguMDk2Vjc5OS44OTMzMzNDOTE3LjMzMzMzMyA4NjQuNzU3MzMzIDg2NC44MzIgOTE3LjMzMzMzMyA4MDAuMDQyNjY3IDkxNy4zMzMzMzNIMjIzLjk1NzMzM0MxNTkuMTQ2NjY3IDkxNy4zMzMzMzMgMTA2LjY2NjY2NyA4NjQuODEwNjY3IDEwNi42NjY2NjcgNzk5LjkwNFYyODguMTA2NjY3QzEwNi42NjY2NjcgMjIzLjI0MjY2NyAxNTkuMTY4IDE3MC42NjY2NjcgMjIzLjk1NzMzMyAxNzAuNjY2NjY3SDI5OC42NjY2Njd2LTMyYTMyIDMyIDAgMCAxIDY0IDB2MzJoMjk4LjY2NjY2NnYtMzJhMzIgMzIgMCAwIDEgNjQgMHYzMnogbTAgNjR2MzJhMzIgMzIgMCAwIDEtNjQgMHYtMzJIMzYyLjY2NjY2N3YzMmEzMiAzMiAwIDAgMS02NCAwdi0zMmgtNzQuNzA5MzM0QTUzLjM1NDY2NyA1My4zNTQ2NjcgMCAwIDAgMTcwLjY2NjY2NyAyODguMDk2Vjc5OS44OTMzMzNBNTMuMzAxMzMzIDUzLjMwMTMzMyAwIDAgMCAyMjMuOTU3MzMzIDg1My4zMzMzMzNoNTc2LjA4NTMzNEE1My4zNTQ2NjcgNTMuMzU0NjY3IDAgMCAwIDg1My4zMzMzMzMgNzk5LjkwNFYyODguMTA2NjY3QTUzLjMwMTMzMyA1My4zMDEzMzMgMCAwIDAgODAwLjA0MjY2NyAyMzQuNjY2NjY3SDcyNS4zMzMzMzN6IG0tMTAuNjY2NjY2IDIyNGEzMiAzMiAwIDAgMSAwIDY0SDMwOS4zMzMzMzNhMzIgMzIgMCAwIDEgMC02NGg0MDUuMzMzMzM0ek01ODYuNjY2NjY3IDYxOC42NjY2NjdhMzIgMzIgMCAwIDEgMCA2NEgzMDkuMzMzMzMzYTMyIDMyIDAgMCAxIDAtNjRoMjc3LjMzMzMzNHoiIGZpbGw9IiNmZmZmZmYiIHAtaWQ9IjYyNjAiPjwvcGF0aD48L3N2Zz4=" alt="日期"> <span id="date"></span> <span aria-hidden="true">▼</span>
           </button>
         </div>
-        <div class="campus-selector" aria-label="本部校区到梅山校区">
-          <div class="campus active"><span class="dot dot-from" aria-hidden="true"></span><span>本部校区</span></div>
+        <div class="campus-selector" role="group" aria-label="选择出发校区">
+          <button type="button" class="campus active" data-campus="main" aria-pressed="true"><span class="dot dot-from" aria-hidden="true"></span><span>本部校区</span></button>
           <span><img class="campus-arrow" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAs1JREFUaEPtmL9rFEEUx7+zG4IgSECLCClsVPwHFG2ilQoWNmcRklMQRCXkZkKCHCocWigHt/c2coU/UIkRMQiWgjYRBCtBrawUsbKLRK5wYZ8ZuQuD2cvebn7MHuy0OzPv85k3O292BXq8iR7nRy5gO4N5BvIMrHMF8i2UZgGllOcADAOYJ6JXaeZoj7GSASnlNwB7NAQzX/B9/35aCVsC8wAKBvQVIqqmkbAiMDExsddxnDkAB9vQzHzb9/1yUgkrAhqyXC7vbDabc0KIEwb0XSK6mETCmoCGLBQK7tDQ0CwzjxjQ8wMDA2OVSuVPNyJWBdqASqk7zDxuAL9h5jHf93/GSWRCQENKKW8AuG68Ex/6+vpGa7Xal7UkMiOgIZVSipk9A/grgFEiet9JIlJgcnLySBAEYVz6NuO567qnAFw15l4Kw3BqZmbmXlS8VQJSypcATm8GXLdzMjOEWIU2TkSN/+eIEtB7bn+3wbaw3wsiMovfv9BRApeYubiFYB1DCSG2A9jNzEuu6w57nvcjNgNZAE/CkKlTKAl4u28ukGbVNnJMnoGNXM00c0Udo0cBPF2u7L8AxF6m0gRNMeYjEaluK/HK556uhroqZqSNENGz2DogpXwO4ExGoFcw+vv7d1Sr1aVYAd0hQuJdGIa3HMdp2hAjooVOcTueQqVSyRNCmPvubRAEZxuNxncbEokF9ACl1DVmvmkM/uw4TtHzvE9ZkYitA0qpy8xsXmP1haq4Vlq3Ui5WQMOUSqURIcQTAE4L7rcQoliv1/W3g9XWlUDrxT4JYBbALoP4PBE9tGnQtUBL4vDyL8HHAPa1oZl5yvf9mi2JRAItiQMAHgE4ZEArIiIbEokFNOT09PRgEAQ6E8db0AtEdKxnBDRopVLZtri4qH/IDgohHtTr9dc9JWADNipmqi2UFXjNkQvYzkaegTwD61yBnt9CfwEX59AxemJhfgAAAABJRU5ErkJggg==" alt=""></span>
-          <div class="campus"><span class="dot dot-to" aria-hidden="true"></span><span>梅山校区</span></div>
+          <button type="button" class="campus" data-campus="meishan" aria-pressed="false"><span class="dot dot-to" aria-hidden="true"></span><span>梅山校区</span></button>
         </div>
       </header>
       <div class="bus-list" id="departures" aria-label="班次列表"></div>
@@ -361,7 +363,7 @@ h1[tabindex]:focus { outline: none; }
       </div>
       <div class="body-box">
         <div class="icon-box"><img class="address" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iX+WbvuWxgl8xIiBkYXRhLW5hbWU9IuWbvuWxgiAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgdmlld0JveD0iMCAwIDMwIDMwIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBmaWxsOiAjNjZiNjYwOwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Im0yNSwxMUMyNSw1LjEyMSwxOS45MjguNDI2LDEzLjkxNiwxLjA1N2MtNC40NjcuNDY5LTguMTQ5LDQuMDAyLTguODA1LDguNDQ0LS4zNTMsMi4zODguMTU2LDQuNjI5LDEuMjM4LDYuNDk4aC0uMDExbDUuMDc3LDEwLjI1OGMxLjQ2OSwyLjk2Nyw1LjcsMi45NjgsNy4xNywwbDUuMDgtMTAuMjU5aC0uMDEyYy44NTUtMS40NzMsMS4zNDgtMy4xNzYsMS4zNDgtNW0tOS45OTksMy44ODdjLTIuMTQ4LDAtMy44ODktMS43NDEtMy44ODktMy44ODlzMS43NDEtMy44ODksMy44ODktMy44ODksMy44ODksMS43NDMsMy44ODksMy44ODktMS43MzksMy44ODktMy44ODksMy44ODkiLz4KPC9zdmc+" alt=""></div>
-        <div>发往梅山校区（本部北大门东侧）</div>
+        <div class="trip-description"></div>
       </div>
       <div class="footer-box">
         <div class="icon-box"><img class="clock" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAABYlAAAWJQFJUiTwAAAD2ElEQVRoge2a4VHbMBTH//T6Pd2AMAHpBLjf3x3pBKQTNEyAmYCwgTMBcPcGMBMQJqjZgExAP/il0BdJlmzJTtP87npUsmy9fyQ9SU86ent7w//Ep6EN6JuD4H3nIHjf+Zzy48ycAdj8GwM4thR9AVABKAGURFSmsuko9rTEzBMAcwBTAKOWn1kDuAewIKJVLNuAiIKlNXMAZ1E++M4jgDxWq3cWzMxjAAsA5zEMcvAAYE5EVZePdBLMzFMABdxdd416bK7kr4kMwET+Nn1rRkT3QYZ+oLVgZl4A+OkosgRwH2qc/IhTABeOYrdENA/57oZWgpm5cBi0RD3mqjYGfahjjNonWOsholnod4MFO8Q+o+5uUb2qeP0CwKnhcbDoIMGObtzq1w7B8UMHdW9vwTK27gyPLolo4VthF5h5DuDG8Oi7r6/wEizjaYVtDxoslplzAFeSvCaiPPB9k+g1gImP3/BdSy+wLXbZQuwXvIuF+r8XUudSZY/ExkYaBcsKSi8qnlOPWRdS97PKPhdbnfi0cG7Im3m8twURvbZ5z4LJhrzpJadgmRL02ngZe+ppg9igu/aZ2GylqYVN7j4PsCs1uSHPOUU1CZ6q9LLrCiomYotuZW3zX1gFiwPQnrn1oj0h2qaRy3m5Wli/tO6yS0mF2LRW2ZmtfIjgspVF/VCqdGYr6BI8VunBPbMDbdvYVtAlWAfcypbG9EGp0rZg4fBhWlmn98bgggGsZEPRC0MIflHpEYArZq5kC5qUIQTbVkLHAO6YuWxaHnahd8Eyb35DHW82cQbgiZkL2U5GxSVYd70sVqVEVBJRBuAHthcNGy4AVLLhbyJTaW37H1yCK5WO3s2IqEA9Z15biowA3Eg8y4W2rbIVdAkuVTprqLQVRPQqYZ4T1KcLJprq1s9LW8EQwaOUXpSIKiKaoh7fOppxbJuvxSa9ySlt9VgFy+GVHl/Jpw0Z3xMAlx/qvwVgi5Zom9augzdn1NISCz7ZlT2xtPovle2MkTdNS6ZIYB5kVVpyQ54zetkYl2bmEttxra9Dx7VkcfKksh9lurPSNmpZeFmVlsKQlze91ChYHICeLk495sZkSN36cO3B55aA79Jyjm2PfeG5CoqK1Kkd6RoN0coNXoLFK88Mj0wHW8lwHKbNfGcO782DLPpvfcvHRrqxSextSHCx84E4ER0FfSCQQQ/E+yTVlYekN/HaIEH0GRJdahlMsDodyOB/bWku28pW9C5Y3QAIIcrFtCFaOFRs1KuHOzeGhc3l0iL2zdohBF9ju5X/3evDu84unDz0ykHwvnMQvO/8Bmz4hVLb78DWAAAAAElFTkSuQmCC" alt=""></div>
@@ -376,7 +378,7 @@ h1[tabindex]:focus { outline: none; }
       <div class="bus-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABwCAYAAAD7cpUtAAAACXBIWXMAABYlAAAWJQFJUiTwAAADyklEQVR4nO2dzXUaMRSFr3K8xx0YV4BTQcYdsJnVLEwqMKkgpIKQCowXs5oNHRhXEKgg0IFdgbJA+GAHGPTmJ77mfuewGJiH5PdZYmakIznvPcpwWdEF0A+vL6UBIoZHAFMAU5+ny7KT3SFhQdQIwE09dRMl3AMYHRK3V5jLigGAMYBOEzUTe3kGMPR5Otn14U5hQdZdo9USZXzdJe3T2zck691wF1y84lULc1mRAHhor07iCK59ns42B29b2KTVqohjmGwfvAgLze+i5cqIci62u8btFjZsvy7iSF7cOO/95n7rT8OFXjf8/f+bpn/7L32eLs/CQdJwYdj+4fyIuKxouogEwGTTJXabLk1UpgvsuA8T7xsJI0PCyJAwMiSMDAkjQ8LIOCs/pR5cVozaKusj05owAN9bLOvDoi6RDAkjQ8LIkDAyJIwMCSNDwsioch+2wHpOuIinD6BnCbQKu/d5OjDGCmBknbBr6RJXklWdMA37MTbOIkzdYH3MYgMswp4MMaImdJVIhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZEkaGhJEhYWRIGBkSRoaEkWERdlV7LU6X89gAi7AkbP0hKuCy4hzAIDbOIqwDYBr2GhMGwj/8DIbtKq0Lq/QAPLSw34h4gy46yJAwMiSMDAkjQ8LIkDAyJIyMqsKeAfzAekNN5/PUAfgM4Ff47FTZlZfL8F6lvFRdQjbxefpqOT6fp3MAQ5cVY6zXVjQtlUrMAkDf5+ly+81wPAp5mcGYF2sL2ylrm1DBBKfV0lZY52W574SQswTrHEZjFTY8JGtDOOeUNvQeNJ0Xi7BFzJ7MYW3blaEcNlaReZnB0MraWvN3bohhY9ZGTFuX9acgbGmIiV4/uS1hpzBK3TXEtDLi3DfEJIYYNhJDTHQuLcJ6MaPNYQeE6JFVQi7C33oUIYcXsYVYu8RxmJNwkHDO2FgGIzF5mVgKsArrAZgdmozjsuIKxnkLxHSwzsve3+yt+RzRrQuo9miqB2DusmICYLq5BwlNfQDgpsJ3M9MD8NtlxT3WrWju8/SprrxU3Ra4A+AWwK0m5PzDTXihztxoeIUMCSNDwsiQMDIkjAwJI2NzWT/B/kf9Y1Qb5v+G03haD6wfcv+sEL/A/oHNJRCEhSHt5a6zXFZU3UJxHjOwx0wN91tPZblSl0iGhJEhYWRIGBkSRoaEkSFhZEgYGRJGhoSRIWFkSBgZfwGqLvHSPWuNqQAAAABJRU5ErkJggg==" alt=""></div>
       <div class="apply-info">
         <div class="start-time"></div>
-        <div class="ticket-info">发往梅山校区（本部北大门东侧）</div>
+        <div class="ticket-info"></div>
         <div class="btn-box">
           <button class="btn cancel" type="button">取消预约</button>
           <button class="btn view" type="button">查看预约号</button>
@@ -421,9 +423,37 @@ const WEEKEND_TRIPS = [
   { number: "A009", time: "16:50:00", booked: 83, capacity: 105 },
   { number: "A010", time: "20:30:00", booked: 172, capacity: 200 },
 ];
+// Return services from the December 4–6 timetable. Seat capacities are simulation data.
+const MEISHAN_WEEKDAY_TRIPS = [
+  { number: "B001", time: "06:50:00", booked: 35, capacity: 60 },
+  { number: "B002", time: "08:40:00", booked: 98, capacity: 120 },
+  { number: "B003", time: "12:20:00", booked: 67, capacity: 90 },
+  { number: "B004", time: "12:40:00", booked: 58, capacity: 90 },
+  { number: "B005", time: "15:20:00", booked: 41, capacity: 60 },
+  { number: "B006", time: "16:30:00", booked: 32, capacity: 60 },
+  { number: "B007", time: "17:15:00", booked: 40, capacity: 60 },
+];
+const MEISHAN_WEEKEND_TRIPS = [
+  { number: "B008", time: "06:50:00", booked: 120, capacity: 150 },
+  { number: "B009", time: "08:30:00", booked: 187, capacity: 210 },
+  { number: "B010", time: "15:30:00", booked: 78, capacity: 100 },
+];
+const CAMPUS_ROUTES = {
+  main: {
+    description: "发往梅山校区（本部北大门东侧）",
+    weekdays: WEEKDAY_TRIPS,
+    weekends: WEEKEND_TRIPS,
+    bookedByWeekday: { 5: FRIDAY_COUNTS },
+  },
+  meishan: {
+    description: "发往本部校区（梅山校区行政楼正门前）",
+    weekdays: MEISHAN_WEEKDAY_TRIPS,
+    weekends: MEISHAN_WEEKEND_TRIPS,
+    bookedByWeekday: { 0: [64, 108, 32] },
+  },
+};
 const BOOKING_HOURS = "预约时间为每天的08:00-18:00。";
 const TICKET_HOURS = "预约号仅可在发车前后10分内打开。";
-const DESTINATION = "发往梅山校区（本部北大门东侧）";
 const STORAGE_MESSAGE = "无法访问本地预约记录。请检查当前浏览器的存储设置。";
 
 const byId = id => document.getElementById(id);
@@ -436,9 +466,11 @@ const messageActions = byId("message-actions");
 const dateDialog = byId("date-dialog");
 const dateOptions = byId("date-options");
 const dateWheel = byId("date-wheel");
+const campusButtons = document.querySelectorAll(".campus-selector [data-campus]");
 
 let page = "";
 let departureDate = availableDates()[0];
+let departureCampus = "main";
 let offeredDates = [];
 let scheduleFirstDate;
 let calendarTimer;
@@ -463,17 +495,21 @@ function availableDates(now = new Date()) {
   return [1, 2, 3].map(days => new Date(todayUtc + days * DAY_MS).toISOString().slice(0, 10));
 }
 
-function servicesFor(date) {
+function servicesFor(date, campus) {
   const weekday = new Date(date + "T00:00:00Z").getUTCDay();
-  if (weekday === 0 || weekday === 6) return WEEKEND_TRIPS;
-  if (weekday === 5) {
-    return WEEKDAY_TRIPS.map((trip, index) => ({ ...trip, booked: FRIDAY_COUNTS[index] }));
-  }
-  return WEEKDAY_TRIPS;
+  const route = CAMPUS_ROUTES[campus];
+  const trips = weekday === 0 || weekday === 6 ? route.weekends : route.weekdays;
+  const booked = route.bookedByWeekday[weekday];
+  return booked ? trips.map((trip, index) => ({ ...trip, booked: booked[index] })) : trips;
 }
 
-function serviceFor(date, number) {
-  return servicesFor(date).find(trip => trip.number === number);
+function serviceFor(date, number, campus) {
+  return servicesFor(date, campus).find(trip => trip.number === number);
+}
+
+function reservationCampus(record) {
+  // Reservations saved before campus selection were all for the outbound route.
+  return record.campus ?? "main";
 }
 
 function departureAt(date, trip) {
@@ -482,10 +518,13 @@ function departureAt(date, trip) {
 
 function isValidRecord(record) {
   if (!record || typeof record !== "object") return false;
+  const campus = reservationCampus(record);
   return typeof record.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(record.date) &&
     Number.isFinite(Date.parse(record.date + "T00:00:00Z")) &&
-    Boolean(serviceFor(record.date, record.number)) &&
+    typeof campus === "string" &&
+    Object.hasOwn(CAMPUS_ROUTES, campus) &&
+    Boolean(serviceFor(record.date, record.number, campus)) &&
     typeof record.ticket === "string" &&
     /^L[0-9A-F]{10}$/.test(record.ticket) &&
     Number.isFinite(record.createdAt);
@@ -508,12 +547,14 @@ function refreshRecords() {
   }
 }
 
-function bookingFor(list, date, number) {
-  return list.find(record => record.date === date && record.number === number);
+function bookingFor(list, date, number, campus) {
+  return list.find(record =>
+    record.date === date && record.number === number && reservationCampus(record) === campus
+  );
 }
 
-function countFor(trip, date, list = records) {
-  return trip.booked + Number(Boolean(bookingFor(list, date, trip.number)));
+function countFor(trip, date, campus, list = records) {
+  return trip.booked + Number(Boolean(bookingFor(list, date, trip.number, campus)));
 }
 
 function createTicket(list) {
@@ -533,29 +574,37 @@ function openForBooking(now = new Date()) {
 function renderSchedule(dates = availableDates()) {
   scheduleFirstDate = dates[0];
   if (!dates.includes(departureDate)) departureDate = dates[0];
-  byId("date").textContent = departureDate;
+  const date = departureDate;
+  const campus = departureCampus;
+  const route = CAMPUS_ROUTES[campus];
+  byId("date").textContent = date;
+  for (const button of campusButtons) {
+    const active = button.dataset.campus === campus;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
 
-  const trips = servicesFor(departureDate);
+  const trips = servicesFor(date, campus);
   const fragment = document.createDocumentFragment();
   for (const trip of trips) {
     const card = byId("trip-card").content.firstElementChild.cloneNode(true);
-    const booked = countFor(trip, departureDate);
+    const booked = countFor(trip, date, campus);
     card.querySelector(".trip-number").textContent = trip.number;
     card.querySelector(".count-number").textContent = booked;
+    card.querySelector(".trip-description").textContent = route.description;
     card.querySelector(".trip-time").textContent = trip.time;
     const button = card.querySelector("button");
-    const reserved = bookingFor(records, departureDate, trip.number);
+    const reserved = bookingFor(records, date, trip.number, campus);
     if (reserved || booked >= trip.capacity) {
       button.disabled = true;
       button.textContent = reserved ? "已预约" : "已约满";
     } else {
-      const date = departureDate;
-      button.addEventListener("click", () => beginReservation(date, trip));
+      button.addEventListener("click", () => beginReservation(date, trip, campus));
     }
     fragment.append(card);
   }
   byId("departures").replaceChildren(fragment);
-  byId("departures-status").textContent = departureDate + "，共" + trips.length + "班";
+  byId("departures-status").textContent = date + "，" + route.description + "，共" + trips.length + "班";
 
   if (dateDialog.open && offeredDates[0] !== dates[0]) {
     renderDateOptions(dates, offeredDates[wheelIndex()]);
@@ -587,10 +636,12 @@ function renderBookings() {
   const ordered = [...records].sort((left, right) => right.createdAt - left.createdAt);
   const fragment = document.createDocumentFragment();
   for (const record of ordered) {
-    const trip = serviceFor(record.date, record.number);
+    const campus = reservationCampus(record);
+    const trip = serviceFor(record.date, record.number, campus);
     const dispatch = departureAt(record.date, trip);
     const card = byId("booking-card").content.firstElementChild.cloneNode(true);
     card.querySelector(".start-time").textContent = record.date + " " + trip.time + " " + trip.number;
+    card.querySelector(".ticket-info").textContent = CAMPUS_ROUTES[campus].description;
     const cancel = card.querySelector(".cancel");
     const view = card.querySelector(".view");
     cancel.hidden = now >= dispatch;
@@ -741,7 +792,7 @@ async function saveRecords(change, showResult) {
   }
 }
 
-function beginReservation(date, trip) {
+function beginReservation(date, trip, campus) {
   refreshRecords();
   if (storageProblem) {
     showMessage("提示", STORAGE_MESSAGE);
@@ -750,27 +801,27 @@ function beginReservation(date, trip) {
   if (!openForBooking()) {
     showMessage("提示", BOOKING_HOURS, [
       { text: "确定" },
-      { text: "本地演示", run: () => { demoBookingHours = true; beginReservation(date, trip); } },
+      { text: "本地演示", run: () => { demoBookingHours = true; beginReservation(date, trip, campus); } },
     ]);
     return;
   }
 
-  const reserved = countFor(trip, date);
+  const reserved = countFor(trip, date, campus);
   const summary = "您预约的校车共" + trip.capacity + "个座位，目前已预约" + reserved + "个，是否继续预约?";
   showMessage("确认预约?", summary, [
     { text: "取消" },
-    { text: "继续预约", run: () => confirmReservation(date, trip) },
+    { text: "继续预约", run: () => confirmReservation(date, trip, campus) },
   ]);
 }
 
-function confirmReservation(date, trip) {
+function confirmReservation(date, trip, campus) {
   let reservation;
   return saveRecords(list => {
     if (!availableDates().includes(date)) throw new ReservationError("该日期已超出预约范围，请重新选择。");
     if (!openForBooking()) throw new ReservationError(BOOKING_HOURS);
-    if (bookingFor(list, date, trip.number)) throw new ReservationError("您已预约该班次。");
-    if (countFor(trip, date, list) >= trip.capacity) throw new ReservationError("该班次已约满。");
-    reservation = { date, number: trip.number, ticket: createTicket(list), createdAt: Date.now() };
+    if (bookingFor(list, date, trip.number, campus)) throw new ReservationError("您已预约该班次。");
+    if (countFor(trip, date, campus, list) >= trip.capacity) throw new ReservationError("该班次已约满。");
+    reservation = { date, number: trip.number, campus, ticket: createTicket(list), createdAt: Date.now() };
     return [...list, reservation];
   }, () => {
     showMessage("预约成功", reservation.date + " " + trip.time + " · " + trip.number, [
@@ -819,7 +870,7 @@ function showTicket(record, trip, preview = false) {
   details.textContent = record.date + " " + trip.time + " · " + trip.number;
   const route = document.createElement("div");
   route.className = "ticket-details";
-  route.textContent = DESTINATION;
+  route.textContent = CAMPUS_ROUTES[reservationCampus(record)].description;
   const note = document.createElement("p");
   note.className = "local-note";
   note.textContent = "此预约号仅供本地演示。";
@@ -839,6 +890,13 @@ byId("back-home").addEventListener("click", () => goTo("index"));
 byId("open-dates").addEventListener("click", openDatePicker);
 byId("cancel-date").addEventListener("click", () => dateDialog.close());
 byId("confirm-date").addEventListener("click", confirmDate);
+for (const button of campusButtons) {
+  button.addEventListener("click", () => {
+    if (departureCampus === button.dataset.campus) return;
+    departureCampus = button.dataset.campus;
+    renderSchedule();
+  });
+}
 dateDialog.addEventListener("click", event => {
   if (event.target === dateDialog && event.clientY < dateDialog.getBoundingClientRect().top) dateDialog.close();
 });
