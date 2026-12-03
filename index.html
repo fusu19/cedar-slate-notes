@@ -252,9 +252,46 @@ h1[tabindex]:focus { outline: none; }
 .weui-dialog__btn:active { background: #eee; }
 .weui-dialog__btn:disabled { color: #999; }
 .weui-dialog__btn:focus-visible, .ms-btn-bar button:focus-visible { outline-offset: -3px; }
-.ticket-number { display: block; margin: 8px 0; color: #0059a9; letter-spacing: .15em; font-size: 23px; }
-.ticket-details { color: #333; }
-.local-note { margin-top: 8px; color: #777; font-size: 13px; }
+.ticket-screen { padding: 15px; }
+.ticket-card {
+  padding: 30px 15px;
+  border-radius: 50px 50px 0 0;
+  background: #0059a9;
+  color: #eef6ed;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ticket-demo {
+  border: 1px solid #e3f1ff;
+  border-radius: 8px;
+  background: #e3f1ff;
+  color: #004988;
+  line-height: 34px;
+  font-weight: 600;
+}
+.ticket-heading { margin-top: 15px; padding-bottom: 10px; }
+.ticket-label { font-size: 16px; font-weight: 400; }
+.ticket-code { margin-top: -20px; color: #fff; font-size: 60px; font-weight: 700; }
+.ticket-code > span { display: block; }
+.ticket-code > span + span { margin-top: -50px; }
+.ticket-type { margin-top: -15px; font-size: 20px; font-weight: 500; }
+.ticket-departure { padding: 10px 0; font-size: 15px; }
+.ticket-departure time { display: block; font-size: 24px; }
+.ticket-route { font-size: 18px; }
+.ticket-current-time { padding-top: 10px; font-size: 14px; }
+.ticket-current-time time { display: block; font-size: 40px; font-weight: 700; }
+.ticket-passenger { padding: 10px 0; font-size: 15px; }
+.ticket-passenger-name { font-size: 28px; }
+.ticket-heading, .ticket-departure, .ticket-current-time, .ticket-passenger { border-bottom: 1px solid #d3d3d0; }
+.ticket-passenger-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 33%, currentColor 2px, transparent 2.5px),
+    radial-gradient(ellipse at 50% 100%, currentColor 4px, transparent 4.5px);
+}
 
 .ms-content {
   position: fixed;
@@ -335,6 +372,34 @@ h1[tabindex]:focus { outline: none; }
       </div>
     </section>
 
+    <section id="viewTicket" class="ticket-screen" data-screen hidden aria-labelledby="ticket-title">
+      <article class="ticket-card">
+        <p class="ticket-demo">演示票 · 不可乘车</p>
+        <header class="ticket-heading">
+          <h1 class="ticket-label" id="ticket-title" tabindex="-1">车次-票号</h1>
+          <div class="ticket-code"><span id="ticket-trip"></span><span>-</span><span id="ticket-number"></span></div>
+          <p class="ticket-type" id="ticket-type"></p>
+        </header>
+        <div class="ticket-departure">
+          <p>发车时间</p>
+          <time id="ticket-departure"></time>
+          <p class="ticket-route" id="ticket-route"></p>
+        </div>
+        <div class="ticket-current-time">
+          <p>当前时间</p>
+          <time id="ticket-clock"></time>
+        </div>
+        <div class="ticket-passenger">
+          <p aria-hidden="true"><span class="ticket-passenger-icon"></span></p>
+          <p class="ticket-passenger-name">姓名：示例乘客</p>
+          <p>学号：DEMO-001</p>
+          <p>性别：—</p>
+          <p>学院：示例学院</p>
+          <p>班级：示例班级</p>
+        </div>
+      </article>
+    </section>
+
     <section id="getCommonProblem" data-screen hidden aria-labelledby="faq-title">
       <h1 class="title" id="faq-title" tabindex="-1">编辑我的预约</h1>
       <form class="reservation-editor" id="reservation-editor" aria-labelledby="faq-title">
@@ -369,6 +434,7 @@ h1[tabindex]:focus { outline: none; }
         <div class="editor-actions">
           <button class="btn view" id="editor-save" type="submit">保存预约</button>
           <button class="btn cancel" id="editor-delete" type="button" hidden>删除预约</button>
+          <button class="btn view" id="editor-preview" type="button" hidden>预览预约号</button>
           <a href="#toApplication">查看我的预约</a>
         </div>
         <p class="editor-status" id="editor-status" role="status"></p>
@@ -554,15 +620,18 @@ const editorClock = byId("editor-clock");
 const editorRecord = byId("editor-record");
 const editorTrip = editorForm.elements.namedItem("trip");
 const editorDelete = byId("editor-delete");
+const editorPreview = byId("editor-preview");
 const editorStatus = byId("editor-status");
+const ticketClock = byId("ticket-clock");
 
 let page = "";
+let ticketOpenedFromEditor = false;
 let departureDate = availableDates()[0];
 let departureCampus = "main";
 let offeredDates = [];
 let scheduleFirstDate;
 let calendarTimer;
-let editorClockTimer;
+let clockTimer;
 let records = [];
 let storageProblem = false;
 let saving = false;
@@ -750,13 +819,13 @@ function watchCampusCalendar() {
   calendarTimer = setTimeout(watchCampusCalendar, Math.min(MINUTE_MS, midnight - now.getTime()));
 }
 
-function watchEditorClock() {
-  clearTimeout(editorClockTimer);
+function watchClock(clock) {
+  clearTimeout(clockTimer);
   const now = new Date();
   const { date, time } = campusClock(now);
-  editorClock.dateTime = now.toISOString();
-  editorClock.textContent = date + " " + time;
-  editorClockTimer = setTimeout(watchEditorClock, 1000 - now.getMilliseconds());
+  clock.dateTime = now.toISOString();
+  clock.textContent = date + " " + time;
+  clockTimer = setTimeout(() => watchClock(clock), 1000 - now.getMilliseconds());
 }
 
 function orderedReservations() {
@@ -839,6 +908,7 @@ function renderReservationEditor(selectedTicket) {
   fields.namedItem("ticketType").value = details?.ticketType ?? "普通票";
   byId("editor-save").disabled = storageProblem;
   editorDelete.hidden = !record;
+  editorPreview.hidden = !record;
   editorStatus.textContent = storageProblem ? STORAGE_MESSAGE : "";
 }
 
@@ -865,11 +935,17 @@ function showNotice() {
 
 function syncRoute() {
   const requested = location.hash.slice(1);
-  const target = screens.has(requested) ? requested : "toApplication";
-  if (page === target) return;
+  const ticketRoute = /^viewTicket\/(L[0-9A-F]{10})(\/preview)?$/.exec(requested);
+  const ticket = ticketRoute ? checkTicketAccess(ticketRoute[1], Boolean(ticketRoute[2])) : null;
+  const regularScreen = screens.has(requested) && requested !== "viewTicket";
+  const target = ticket?.record ? "viewTicket" : regularScreen ? requested : "toApplication";
+  if (ticket?.message) history.replaceState(null, "", "#toApplication");
+  if (page === target && !ticketRoute) return;
   const wasOpen = Boolean(page);
+  const returningToEditor = target === "getCommonProblem" && page === "viewTicket" && ticketOpenedFromEditor;
+  if (target === "viewTicket") ticketOpenedFromEditor = Boolean(ticketRoute[2]) && page === "getCommonProblem";
   page = target;
-  clearTimeout(editorClockTimer);
+  clearTimeout(clockTimer);
   messageDialog.close();
   dateDialog.close();
   document.body.dataset.page = target;
@@ -881,7 +957,7 @@ function syncRoute() {
     const icon = link.querySelector("img");
     icon.src = active ? icon.dataset.active : icon.dataset.inactive;
   }
-  navigation.hidden = target === "toApplyNext";
+  navigation.hidden = target === "toApplyNext" || target === "viewTicket";
 
   if (target === "toApplyNext") {
     departureDate = availableDates()[0];
@@ -892,13 +968,19 @@ function syncRoute() {
     refreshRecords();
     renderBookings();
     if (wasOpen) byId("bookings-title").focus({ preventScroll: true });
+    if (ticket?.message) showMessage("提示", ticket.message);
+  } else if (target === "viewTicket") {
+    renderTicket(ticket.record, ticket.details);
+    if (wasOpen) byId("ticket-title").focus({ preventScroll: true });
   } else if (target === "index") {
     if (wasOpen) byId("welcome").focus({ preventScroll: true });
     showNotice();
   } else if (target === "getCommonProblem") {
     refreshRecords();
-    renderReservationEditor();
-    watchEditorClock();
+    if (!returningToEditor || !records.some(record => record.ticket === editorRecord.value)) {
+      renderReservationEditor();
+    }
+    watchClock(editorClock);
     if (wasOpen) byId("faq-title").focus({ preventScroll: true });
   }
   window.scrollTo(0, 0);
@@ -1096,42 +1178,38 @@ function beginCancellation(ticket) {
   ]);
 }
 
-function showTicket(ticket, preview = false) {
+function checkTicketAccess(ticket, preview) {
   refreshRecords();
-  if (storageProblem) {
-    showMessage("提示", STORAGE_MESSAGE);
-    return;
-  }
+  if (storageProblem) return { message: STORAGE_MESSAGE };
   const record = records.find(item => item.ticket === ticket);
-  if (!record) {
-    renderBookings();
-    showMessage("提示", "该预约已取消。");
+  if (!record) return { message: "该预约已取消。" };
+  const details = reservationDetails(record);
+  if (!preview && Math.abs(Date.now() - departureAt(record.date, details)) > 10 * MINUTE_MS) {
+    return { message: TICKET_HOURS };
+  }
+  return { record, details };
+}
+
+function showTicket(ticket, preview = false) {
+  const { message } = checkTicketAccess(ticket, preview);
+  if (message) {
+    if (page === "toApplication" && message !== TICKET_HOURS) renderBookings();
+    showMessage("提示", message);
     return;
   }
-  const booking = reservationDetails(record);
-  const canView = Math.abs(Date.now() - departureAt(record.date, booking)) <= 10 * MINUTE_MS;
-  if (!preview && !canView) {
-    showMessage("提示", TICKET_HOURS, [
-      { text: "确定" },
-      { text: "本地预览", run: () => showTicket(ticket, true) },
-    ]);
-    return;
-  }
-  const body = document.createDocumentFragment();
-  const code = document.createElement("strong");
-  code.className = "ticket-number";
-  code.textContent = booking.reservationNumber;
-  const details = document.createElement("div");
-  details.className = "ticket-details";
-  details.textContent = record.date + " " + booking.time + " · " + record.number + " · " + booking.ticketType;
-  const route = document.createElement("div");
-  route.className = "ticket-details";
-  route.textContent = booking.route;
-  const note = document.createElement("p");
-  note.className = "local-note";
-  note.textContent = "此预约号仅供本地演示。";
-  body.append(code, details, route, note);
-  showMessage("电子预约号", body);
+  goTo("viewTicket/" + ticket + (preview ? "/preview" : ""));
+}
+
+function renderTicket(record, details) {
+  byId("ticket-trip").textContent = record.number;
+  byId("ticket-number").textContent = details.reservationNumber;
+  byId("ticket-type").textContent = "(" + details.ticketType + ")";
+  const departure = byId("ticket-departure");
+  departure.dateTime = record.date + "T" + details.time + "+08:00";
+  departure.textContent = record.date + " " + details.time;
+  const standardRoute = CAMPUS_ROUTES[reservationCampus(record)].description;
+  byId("ticket-route").textContent = details.route === standardRoute ? standardRoute.split("（")[0] : details.route;
+  watchClock(ticketClock);
 }
 
 function syncDataOnReturn() {
@@ -1139,7 +1217,8 @@ function syncDataOnReturn() {
   refreshRecords();
   if (page === "toApplyNext") renderSchedule();
   if (page === "toApplication") renderBookings();
-  if (page === "getCommonProblem") watchEditorClock();
+  if (page === "getCommonProblem") watchClock(editorClock);
+  if (page === "viewTicket") watchClock(ticketClock);
 }
 
 editorForm.addEventListener("submit", saveEditedReservation);
@@ -1151,6 +1230,7 @@ editorRecord.addEventListener("change", () => {
   renderReservationEditor(editorRecord.value);
 });
 editorDelete.addEventListener("click", deleteEditedReservation);
+editorPreview.addEventListener("click", () => showTicket(editorRecord.value, true));
 editorForm.elements.namedItem("date").addEventListener("input", syncEditorTrips);
 editorForm.elements.namedItem("campus").addEventListener("change", event => {
   const route = editorForm.elements.namedItem("route");
